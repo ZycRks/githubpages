@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>六级抱佛脚 · 最后冲刺</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0f1117;
+  --surface: #181b24;
+  --surface2: #212433;
+  --border: #2c3040;
+  --text: #e4e6ed;
+  --text2: #9498a8;
+  --accent: #6c8aff;
+  --accent-dim: #4a6adf;
+  --green: #4ade80;
+  --orange: #fb923c;
+  --red: #f87171;
+  --radius: 8px;
+  --sidebar-w: 200px;
+}
+body {
+  font-family: 'Inter', 'Noto Sans SC', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  z-index: 10;
+}
+.logo { padding: 0 16px 20px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.logo h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+.logo .sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.nav-items { flex: 1; overflow-y: auto; padding: 4px 0; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { color: var(--text); background: rgba(108,138,255,0.06); }
+.nav-item.active {
+  color: var(--accent);
+  background: rgba(108,138,255,0.1);
+  border-left-color: var(--accent);
+}
+.nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+.countdown-box {
+  margin: 8px 16px;
+  padding: 12px;
+  background: var(--surface2);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.countdown-box .label { font-size: 11px; color: var(--text2); }
+.countdown-box .time { font-size: 20px; font-weight: 700; letter-spacing: 1px; margin-top: 2px; }
+.countdown-box .time.warn { color: var(--orange); }
+.countdown-box .time.danger { color: var(--red); }
+.main { margin-left: var(--sidebar-w); flex: 1; padding: 32px 40px; max-width: 960px; }
+.section { display: none; }
+.section.active { display: block; }
+.section-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.section-desc { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.card h3 .badge {
+  font-size: 10px; font-weight: 600; padding: 1px 8px; border-radius: 20px;
+  background: rgba(108,138,255,0.15); color: var(--accent);
+}
+.card p, .card li { font-size: 13px; color: var(--text2); line-height: 1.8; }
+.card ul { padding-left: 18px; }
+.card li { margin-bottom: 3px; }
+.template-box {
+  background: var(--surface2); border-radius: 6px; padding: 14px 16px; margin: 10px 0;
+  font-family: 'Inter', monospace; font-size: 13px; line-height: 1.8;
+  color: var(--text); white-space: pre-wrap; border-left: 3px solid var(--accent);
+}
+.highlight { color: var(--accent); font-weight: 600; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 12px; margin-right: 4px; }
+.tag-green { background: rgba(74,222,128,0.12); color: var(--green); }
+.tag-orange { background: rgba(251,146,60,0.12); color: var(--orange); }
+.tag-red { background: rgba(248,113,113,0.12); color: var(--red); }
+.tag-blue { background: rgba(108,138,255,0.12); color: var(--accent); }
+.tag-pink { background: rgba(244,114,182,0.12); color: #f472b6; }
+.tag-purple { background: rgba(167,139,250,0.12); color: #a78bfa; }
+.tag-cyan { background: rgba(34,211,238,0.12); color: #22d3ee; }
+.vocab-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.vocab-toolbar .filter-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.vocab-toolbar .filter-tab {
+  padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border);
+  background: transparent; color: var(--text2); font-size: 12px; cursor: pointer;
+  transition: all 0.15s; white-space: nowrap;
+}
+.vocab-toolbar .filter-tab:hover { border-color: var(--accent); color: var(--text); }
+.vocab-toolbar .filter-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.vocab-toolbar .shuffle-btn {
+  padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text2); font-size: 12px;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.vocab-toolbar .shuffle-btn:hover { border-color: var(--accent); color: var(--text); }
+.vocab-counter { font-size: 12px; color: var(--text2); margin-left: auto; }
+.word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.word-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; cursor: pointer; transition: all 0.2s; user-select: none; position: relative;
+}
+.word-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.word-card .en { font-size: 14px; font-weight: 600; }
+.word-card .cn { font-size: 12px; color: var(--text2); margin-top: 4px; display: none; }
+.word-card.revealed .cn { display: block; }
+.word-card.revealed .hint { display: none; }
+.word-card .hint { font-size: 12px; color: var(--accent); margin-top: 4px; }
+.word-card .cat-tag {
+  position: absolute; top: 8px; right: 8px; font-size: 10px; padding: 1px 6px;
+  border-radius: 10px; background: rgba(108,138,255,0.1); color: var(--accent-dim);
+}
+.tip-bar {
+  background: linear-gradient(135deg, var(--surface2), var(--surface));
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;
+}
+.tip-bar .icon { font-size: 20px; }
+.tip-bar .text { font-size: 13px; color: var(--text2); flex: 1; }
+.tip-bar .btn {
+  padding: 6px 16px; border-radius: 6px; border: 1px solid var(--accent);
+  background: transparent; color: var(--accent); font-size: 12px; cursor: pointer;
+  transition: 0.15s; white-space: nowrap;
+}
+.tip-bar .btn:hover { background: var(--accent); color: #fff; }
+.strategy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.strategy-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.strategy-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.strategy-card ul { padding-left: 16px; }
+.strategy-card li { font-size: 12px; color: var(--text2); margin-bottom: 4px; line-height: 1.6; }
+@media (max-width: 768px) {
+  .sidebar { width: 56px; }
+  .sidebar .logo h1, .sidebar .logo .sub, .sidebar .nav-item span, .sidebar .countdown-box { display: none; }
+  .sidebar .nav-item { justify-content: center; padding: 12px; }
+  .main { margin-left: 56px; padding: 20px; }
+  .strategy-grid { grid-template-columns: 1fr; }
+  .word-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .vocab-toolbar { flex-direction: column; align-items: flex-start; }
+  .vocab-counter { margin-left: 0; }
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text2); }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo"><h1>🎯 六级抱佛脚</h1><div class="sub">CET-6 Last Minute</div></div>
+  <nav class="nav-items">
+    <div class="nav-item active" data-section="writing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>写作</span></div>
+    <div class="nav-item" data-section="vocab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span>词汇</span></div>
+    <div class="nav-item" data-section="reading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>阅读</span></div>
+    <div class="nav-item" data-section="listening"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>听力</span></div>
+    <div class="nav-item" data-section="translation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg><span>翻译</span></div>
+  </nav>
+  <div class="countdown-box"><div class="label">距开考</div><div class="time" id="countdown">--:--:--</div></div>
+</aside>
+<main class="main">
+  <!-- WRITING -->
+  <section id="writing" class="section active">
+    <h2 class="section-title">✍️ 写作</h2>
+    <p class="section-desc">30分钟 · 106分 · 背模板就够了</p>
+    <div class="tip-bar">
+      <span class="icon">💡</span>
+      <span class="text" id="writingTip">点击获取一条写作急救技巧</span>
+      <button class="btn" onclick="nextWritingTip()">换一条</button>
+    </div>
+    <div class="card">
+      <h3>📐 万能三段式框架</h3>
+      <p>不管考什么题型（议论文/图表/书信），套这个结构：</p>
+      <div class="template-box">第一段 · 引出话题
+  Nowadays, there has been a heated debate over ___.
+  From my perspective, ___.
+
+第二段 · 主体论证
+  To begin with, ___. For instance, ___.
+  Furthermore, ___. This is mainly because ___.
+  Last but not least, ___.
+
+第三段 · 总结升华
+  In conclusion, ___.
+  It is high time that we ___.</div>
+    </div>
+    <div class="card">
+      <h3>⚡ 万能高级替换 <span class="badge">必背</span></h3>
+      <ul>
+        <li><span class="highlight">important</span> → significant / crucial / paramount</li>
+        <li><span class="highlight">more and more</span> → increasingly</li>
+        <li><span class="highlight">many</span> → a multitude of / numerous</li>
+        <li><span class="highlight">think</span> → contend / assert / hold the view that</li>
+        <li><span class="highlight">because</span> → due to / owing to / on account of</li>
+        <li><span class="highlight">so</span> → therefore / consequently / as a result</li>
+        <li><span class="highlight">good</span> → beneficial / advantageous / desirable</li>
+        <li><span class="highlight">bad</span> → detrimental / adverse / undesirable</li>
+        <li><span class="highlight">and</span> → as well as / along with / coupled with</li>
+        <li><span class="highlight">example</span> → a case in point / to illustrate</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔗 逻辑连接词 <span class="badge">提分关键</span></h3>
+      <table style="width:100%;font-size:13px;border-collapse:collapse;">
+        <tr><td style="padding:6px 0;color:var(--text2)">递进</td><td style="padding:6px 0">furthermore, moreover, in addition, besides</td></tr>
+        <tr><td style="padding:6px 0;color:var(--text2)">转折</td><td style="padding:6px 0">however, nevertheless, whereas, on the contrary</td></tr>
+        <tr><td style="padding:6px 0;color:var(--text2)">因果</td><td style="padding:6px 0">therefore, consequently, thus, accordingly</td></tr>
+        <tr><td style="padding:6px 0;color:var(--text2)">举例</td><td style="padding:6px 0">for instance, for example, such as, namely</td></tr>
+        <tr><td style="padding:6px 0;color:var(--text2)">总结</td><td style="padding:6px 0">in conclusion, to sum up, in summary, overall</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>📝 常见题型首句模板</h3>
+      <ul>
+        <li><span class="tag tag-blue">议论文</span> As regards the issue of ___, people's views vary from person to person.</li>
+        <li><span class="tag tag-blue">图表</span> The chart/figure above illustrates that ___, with ___ increasing steadily.</li>
+        <li><span class="tag tag-blue">谚语</span> The old saying "___" has been widely accepted, which reminds us that ___.</li>
+        <li><span class="tag tag-blue">书信</span> I am writing to express my sincere gratitude/invitation regarding ___.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- VOCAB -->
+  <section id="vocab" class="section">
+    <h2 class="section-title">📖 高频分类词汇</h2>
+    <p class="section-desc">8大主题 · 80词 · 点击翻转 · 筛选栏按主题只看一类</p>
+    <div class="vocab-toolbar">
+      <div class="filter-tabs" id="filterTabs"></div>
+      <button class="shuffle-btn" onclick="shuffleWords()">🔀 打乱</button>
+      <span class="vocab-counter" id="vocabCounter"></span>
+    </div>
+    <div class="word-grid" id="wordGrid"></div>
+  </section>
+
+  <!-- READING -->
+  <section id="reading" class="section">
+    <h2 class="section-title">🔍 阅读</h2>
+    <p class="section-desc">40分钟 · 248分 · 技巧大于词汇量</p>
+    <div class="tip-bar">
+      <span class="icon">💡</span>
+      <span class="text" id="readingTip">点击获取一条阅读策略</span>
+      <button class="btn" onclick="nextReadingTip()">换一条</button>
+    </div>
+    <div class="strategy-grid">
+      <div class="strategy-card">
+        <h4><span class="tag tag-green">选词填空</span> · 10题</h4>
+        <ul>
+          <li>先标词性：n./v./adj./adv.</li>
+          <li>看空格前后确定缺什么词性</li>
+          <li>缩小范围再选，不会就猜</li>
+          <li><span class="highlight">⚠ 最后做</span>，时间不够就全选一个字母</li>
+        </ul>
+      </div>
+      <div class="strategy-card">
+        <h4><span class="tag tag-orange">长篇匹配</span> · 10题</h4>
+        <ul>
+          <li>先读题干，圈关键词（大写/数字/专有名词）</li>
+          <li>去原文扫读找 <span class="highlight">同义替换</span></li>
+          <li>找到直接选，不用看懂全文</li>
+          <li><span class="highlight">✅ 送分题</span>，尽量拿满</li>
+        </ul>
+      </div>
+      <div class="strategy-card">
+        <h4><span class="tag tag-red">仔细阅读</span> · 10题 · 大头分</h4>
+        <ul>
+          <li><span class="highlight">先看题干</span>，不看选项，定位原文</li>
+          <li>找到出题句，读那一句 + 前后各一句</li>
+          <li>选项有原文原词 → 大概率不对（同义替换才是答案）</li>
+          <li>排除两个明显错的，剩下二选一</li>
+        </ul>
+      </div>
+      <div class="strategy-card">
+        <h4>⏱ 时间分配</h4>
+        <ul>
+          <li>选词填空：<span class="highlight">≤ 8 min</span></li>
+          <li>长篇匹配：<span class="highlight">≤ 15 min</span></li>
+          <li>仔细阅读：<span class="highlight">≤ 17 min</span>（两篇）</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- LISTENING -->
+  <section id="listening" class="section">
+    <h2 class="section-title">🎧 听力</h2>
+    <p class="section-desc">25分钟 · 248分 · 策略大于硬听</p>
+    <div class="card">
+      <h3>🎯 临场四步法</h3>
+      <ul>
+        <li><span class="highlight">① 预读</span>：发卷立刻翻到听力部分，所有选项扫一遍，圈关键词</li>
+        <li><span class="highlight">② 听到什么选什么</span>：短对话里，选项单词直接出现的 ≈ 答案</li>
+        <li><span class="highlight">③ 抓信号词</span>：注意 <span class="highlight">first / most / because / but / however / therefore / in fact</span></li>
+        <li><span class="highlight">④ 果断放弃</span>：没听到就别纠结，赶紧看下一题选项</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>📋 题型特点</h3>
+      <ul>
+        <li><span class="tag tag-blue">短新闻</span> 注意首句（who/what/when/where/why）</li>
+        <li><span class="tag tag-blue">长对话</span> 注意问答转换处，答案常在回答里</li>
+        <li><span class="tag tag-blue">讲座/讲话</span> 注意 first/most importantly/finally 这些结构词</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔑 高频信号词</h3>
+      <table style="width:100%;font-size:13px;border-collapse:collapse;">
+        <tr><td style="padding:4px 0;color:var(--text2)">强调</td><td style="padding:4px 0">indeed, certainly, above all, especially</td></tr>
+        <tr><td style="padding:4px 0;color:var(--text2)">转折</td><td style="padding:4px 0">but, however, yet, actually, in fact, instead</td></tr>
+        <tr><td style="padding:4px 0;color:var(--text2)">因果</td><td style="padding:4px 0">because, since, as, due to, therefore, so</td></tr>
+        <tr><td style="padding:4px 0;color:var(--text2)">列举</td><td style="padding:4px 0">first(ly), second(ly), next, then, finally</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- TRANSLATION -->
+  <section id="translation" class="section">
+    <h2 class="section-title">🌐 翻译</h2>
+    <p class="section-desc">30分钟 · 106分 · 写对比写漂亮重要</p>
+    <div class="card">
+      <h3>📐 三步拆句法</h3>
+      <ul>
+        <li><span class="highlight">① 找主干</span>：先翻主谓宾，保证句子通顺</li>
+        <li><span class="highlight">② 加修饰</span>：定语用定语从句/分词/介词短语，状语用状语从句</li>
+        <li><span class="highlight">③ 检查</span>：时态、单复数、主谓一致</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔥 高频主题词汇 <span class="badge">必背</span></h3>
+      <div class="word-grid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));">
+        <div class="word-card revealed" style="cursor:default"><div class="en">传统文化</div><div class="cn">traditional culture</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">非物质文化遗产</div><div class="cn">intangible cultural heritage</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">经济增长</div><div class="cn">economic growth</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">可持续发展</div><div class="cn">sustainable development</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">改革开放</div><div class="cn">reform and opening-up</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">人民生活水平</div><div class="cn">people's living standard</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">智能手机</div><div class="cn">smartphone</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">人工智能</div><div class="cn">artificial intelligence (AI)</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">全球变暖</div><div class="cn">global warming</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">垃圾分类</div><div class="cn">waste sorting / garbage classification</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">一带一路</div><div class="cn">the Belt and Road Initiative</div></div>
+        <div class="word-card revealed" style="cursor:default"><div class="en">城市化</div><div class="cn">urbanization</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>⚡ 常见句式</h3>
+      <ul>
+        <li><span class="tag tag-blue">越来越</span> → an increasing number of / increasingly</li>
+        <li><span class="tag tag-blue">起到重要作用</span> → play a significant/vital role in</li>
+        <li><span class="tag tag-blue">随着的发展</span> → with the development of</li>
+        <li><span class="tag tag-blue">被广泛认为</span> → it is widely believed/acknowledged that</li>
+        <li><span class="tag tag-blue">不可否认</span> → there is no denying that</li>
+        <li><span class="tag tag-blue">引起广泛关注</span> → has aroused widespread concern</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🚫 翻译避坑</h3>
+      <ul>
+        <li>不会写的词 <span class="highlight">用上义词替代</span></li>
+        <li>不会翻的句子 <span class="highlight">拆成两句简单句</span></li>
+        <li><span class="highlight">时态必须一致</span></li>
+        <li>写完 <span class="highlight">通读一遍</span>，检查有没有漏译</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<script>
+document.querySelectorAll('.nav-item').forEach(function(item) {
+  item.addEventListener('click', function() {
+    document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+    document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+    item.classList.add('active');
+    document.getElementById(item.dataset.section).classList.add('active');
+  });
+});
+var examTime = new Date(2026, 5, 13, 14, 0, 0).getTime();
+function updateCountdown() {
+  var now = Date.now();
+  var diff = examTime - now;
+  var el = document.getElementById('countdown');
+  if (diff <= 0) { el.textContent = '开考！'; el.className = 'time danger'; return; }
+  var h = Math.floor(diff / 3600000);
+  var m = Math.floor((diff % 3600000) / 60000);
+  var s = Math.floor((diff % 60000) / 1000);
+  el.textContent = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  el.className = 'time' + (h < 1 ? ' danger' : h < 3 ? ' warn' : '');
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+var wordData = [
+  { en: 'phenomenon', cn: '现象', cat: '社会' },
+  { en: 'inevitable', cn: '不可避免的', cat: '社会' },
+  { en: 'controversial', cn: '有争议的', cat: '社会' },
+  { en: 'eliminate', cn: '消除、淘汰', cat: '社会' },
+  { en: 'domestic', cn: '国内的、家庭的', cat: '社会' },
+  { en: 'tendency', cn: '趋势、倾向', cat: '社会' },
+  { en: 'conflict', cn: '冲突、矛盾', cat: '社会' },
+  { en: 'decline', cn: '下降、衰退', cat: '社会' },
+  { en: 'priority', cn: '优先事项', cat: '社会' },
+  { en: 'relevant', cn: '相关的', cat: '社会' },
+  { en: 'implement', cn: '实施、执行', cat: '科技' },
+  { en: 'comprehensive', cn: '全面的、综合的', cat: '科技' },
+  { en: 'potential', cn: '潜在的、潜力', cat: '科技' },
+  { en: 'demonstrate', cn: '展示、证明', cat: '科技' },
+  { en: 'innovation', cn: '创新', cat: '科技' },
+  { en: 'breakthrough', cn: '突破', cat: '科技' },
+  { en: 'automation', cn: '自动化', cat: '科技' },
+  { en: 'artificial', cn: '人工的、人造的', cat: '科技' },
+  { en: 'simulation', cn: '模拟', cat: '科技' },
+  { en: 'optimize', cn: '优化', cat: '科技' },
+  { en: 'sustainable', cn: '可持续的', cat: '环境' },
+  { en: 'conservation', cn: '保护、节约', cat: '环境' },
+  { en: 'emission', cn: '排放', cat: '环境' },
+  { en: 'renewable', cn: '可再生的', cat: '环境' },
+  { en: 'ecological', cn: '生态的', cat: '环境' },
+  { en: 'pollutant', cn: '污染物', cat: '环境' },
+  { en: 'biodiversity', cn: '生物多样性', cat: '环境' },
+  { en: 'catastrophe', cn: '灾难', cat: '环境' },
+  { en: 'depletion', cn: '消耗、枯竭', cat: '环境' },
+  { en: 'mitigate', cn: '减轻、缓和', cat: '环境' },
+  { en: 'essential', cn: '必不可少的', cat: '教育' },
+  { en: 'sufficient', cn: '足够的', cat: '教育' },
+  { en: 'acquire', cn: '获得、学到', cat: '教育' },
+  { en: 'distinguish', cn: '区分、辨别', cat: '教育' },
+  { en: 'profound', cn: '深刻的、深远的', cat: '教育' },
+  { en: 'discipline', cn: '学科、纪律', cat: '教育' },
+  { en: 'intellectual', cn: '智力的、知识分子', cat: '教育' },
+  { en: 'curriculum', cn: '课程', cat: '教育' },
+  { en: 'literacy', cn: '读写能力', cat: '教育' },
+  { en: 'pedagogical', cn: '教学法的', cat: '教育' },
+  { en: 'significant', cn: '重要的、显著的', cat: '经济' },
+  { en: 'contribute', cn: '贡献、导致', cat: '经济' },
+  { en: 'abundant', cn: '丰富的、充裕的', cat: '经济' },
+  { en: 'guarantee', cn: '保证、担保', cat: '经济' },
+  { en: 'yield', cn: '产生、产出、屈服', cat: '经济' },
+  { en: 'stimulate', cn: '刺激、促进', cat: '经济' },
+  { en: 'fluctuate', cn: '波动', cat: '经济' },
+  { en: 'inflation', cn: '通货膨胀', cat: '经济' },
+  { en: 'subsidy', cn: '补贴', cat: '经济' },
+  { en: 'prosperity', cn: '繁荣', cat: '经济' },
+  { en: 'heritage', cn: '遗产', cat: '文化' },
+  { en: 'diverse', cn: '多样的', cat: '文化' },
+  { en: 'identity', cn: '身份、认同', cat: '文化' },
+  { en: 'ethnic', cn: '民族的、种族的', cat: '文化' },
+  { en: 'ritual', cn: '仪式、惯例', cat: '文化' },
+  { en: 'assimilate', cn: '同化、吸收', cat: '文化' },
+  { en: 'aesthetic', cn: '审美的、美学的', cat: '文化' },
+  { en: 'indigenous', cn: '本土的、土著的', cat: '文化' },
+  { en: 'orthodox', cn: '正统的', cat: '文化' },
+  { en: 'renaissance', cn: '复兴、文艺复兴', cat: '文化' },
+  { en: 'consequently', cn: '因此、结果', cat: '心理' },
+  { en: 'perspective', cn: '观点、视角', cat: '心理' },
+  { en: 'overwhelming', cn: '压倒性的', cat: '心理' },
+  { en: 'undergo', cn: '经历、经受', cat: '心理' },
+  { en: 'appeal', cn: '呼吁、吸引力', cat: '心理' },
+  { en: 'cognitive', cn: '认知的', cat: '心理' },
+  { en: 'perception', cn: '感知、看法', cat: '心理' },
+  { en: 'subjective', cn: '主观的', cat: '心理' },
+  { en: 'empathy', cn: '共情、同理心', cat: '心理' },
+  { en: 'resilience', cn: '韧性、恢复力', cat: '心理' },
+  { en: 'interpret', cn: '解释、口译', cat: '抽象' },
+  { en: 'dimension', cn: '维度、方面', cat: '抽象' },
+  { en: 'premise', cn: '前提', cat: '抽象' },
+  { en: 'paradox', cn: '悖论、矛盾', cat: '抽象' },
+  { en: 'hypothesis', cn: '假说', cat: '抽象' },
+  { en: 'ambiguous', cn: '模糊的、含糊的', cat: '抽象' },
+  { en: 'inherent', cn: '固有的、内在的', cat: '抽象' },
+  { en: 'plausible', cn: '貌似合理的', cat: '抽象' },
+  { en: 'paradigm', cn: '范式、典范', cat: '抽象' },
+  { en: 'abstract', cn: '抽象的', cat: '抽象' },
+];
+
+var categories = ['全部', '社会', '科技', '环境', '教育', '经济', '文化', '心理', '抽象'];
+var currentFilter = '全部';
+var shuffled = false;
+
+function renderFilterTabs() {
+  var container = document.getElementById('filterTabs');
+  container.innerHTML = '';
+  for (var i = 0; i < categories.length; i++) {
+    var c = categories[i];
+    var btn = document.createElement('button');
+    btn.className = 'filter-tab' + (c === currentFilter ? ' active' : '');
+    btn.textContent = c;
+    btn.onclick = (function(cat) { return function() { setFilter(cat); }; })(c);
+    container.appendChild(btn);
+  }
+}
+
+function getFilteredWords() {
+  var list = currentFilter === '全部' ? wordData.slice() : wordData.filter(function(w) { return w.cat === currentFilter; });
+  if (shuffled) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+    }
+  }
+  return list;
+}
+
+function renderWords() {
+  var grid = document.getElementById('wordGrid');
+  var filtered = getFilteredWords();
+  grid.innerHTML = '';
+  for (var i = 0; i < filtered.length; i++) {
+    var w = filtered[i];
+    var card = document.createElement('div');
+    card.className = 'word-card';
+    card.onclick = function() { this.classList.toggle('revealed'); };
+    var tag = document.createElement('span');
+    tag.className = 'cat-tag';
+    tag.textContent = w.cat;
+    card.appendChild(tag);
+    var en = document.createElement('div');
+    en.className = 'en';
+    en.textContent = w.en;
+    card.appendChild(en);
+    var cn = document.createElement('div');
+    cn.className = 'cn';
+    cn.textContent = w.cn;
+    card.appendChild(cn);
+    var hint = document.createElement('div');
+    hint.className = 'hint';
+    hint.textContent = '👆 点击显示';
+    card.appendChild(hint);
+    grid.appendChild(card);
+  }
+  document.getElementById('vocabCounter').textContent = '显示 ' + filtered.length + ' / ' + wordData.length + ' 词';
+}
+
+function setFilter(cat) {
+  currentFilter = cat;
+  renderFilterTabs();
+  renderWords();
+}
+
+function shuffleWords() {
+  shuffled = !shuffled;
+  renderWords();
+}
+
+function resetWords() {
+  document.querySelectorAll('.word-card').forEach(function(c) { c.classList.remove('revealed'); });
+}
+renderFilterTabs();
+renderWords();
+
+var writingTips = [
+  '第一段别写太长，3-4句话就够了。',
+  '每个论点后面必须跟一个具体例子。',
+  '用高级连接词把段落串起来。',
+  '结尾段不要抄开头，要升华。',
+  '实在写不出来就举"with the development of society"。',
+  '字迹工整比内容华丽更重要。',
+];
+var writingTipIdx = 0;
+function nextWritingTip() {
+  writingTipIdx = (writingTipIdx + 1) % writingTips.length;
+  document.getElementById('writingTip').textContent = writingTips[writingTipIdx];
+}
+
+var readingTips = [
+  '先做仔细阅读，再做匹配，选词填空最后。',
+  '仔细阅读出现原文原词大概率是干扰项。',
+  '匹配题每个段落最多被选两次，排除法效率很高。',
+  '选词填空先标词性。',
+  '看到 however, but, yet 后面的内容一定要读。',
+  '遇到生词别慌，看上下文猜意思。',
+];
+var readingTipIdx = 0;
+function nextReadingTip() {
+  readingTipIdx = (readingTipIdx + 1) % readingTips.length;
+  document.getElementById('readingTip').textContent = readingTips[readingTipIdx];
+}
+</script>
+</body>
+</html>
